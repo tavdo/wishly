@@ -32,14 +32,15 @@ export function Home() {
     <>
       <section className="hero">
         <div className="container hero-inner">
-          <p className="hero-kicker fade-up">ანონიმური სიკეთის პლატფორმა · საქართველო</p>
-          <div className="ornament fade-up" />
-          <h1 className="fade-up fade-up-delay-1">
+          <p className="hero-brand fade-up">WISHLY</p>
+          <p className="hero-kicker fade-up fade-up-delay-1">
+            ანონიმური სიკეთის პლატფორმა · საქართველო
+          </p>
+          <h1 className="fade-up fade-up-delay-2">
             გახდი მიზეზი, რის გამოც ვიღაცის სურვილი ახდება.
           </h1>
           <p className="hero-desc fade-up fade-up-delay-2">
-            გააზიარე შენი სურვილი ან დაეხმარე სხვას ოცნების ახდენაში. ზოგჯერ ერთი
-            პატარა სიკეთე ვიღაცისთვის მთელ სამყაროს ცვლის.
+            გააზიარე შენი სურვილი ან დაეხმარე სხვას ოცნების ახდენაში.
           </p>
           <div className="hero-actions fade-up fade-up-delay-3">
             <Link to="/create" className="btn btn-primary btn-lg">
@@ -63,19 +64,19 @@ export function Home() {
           <div className="steps-grid">
             <article className="card step-card">
               <div className="step-num">1</div>
-              <Sparkles size={22} color="#9E2A47" />
+              <Sparkles size={22} color="#8E2340" />
               <h3>გააზიარე სურვილი</h3>
               <p>ანონიმურად გამოაქვეყნე ის, რაც გჭირდება ან რაზეც ოცნებობ.</p>
             </article>
             <article className="card step-card">
               <div className="step-num">2</div>
-              <Gift size={22} color="#D98245" />
+              <Gift size={22} color="#8A6B3D" />
               <h3>იპოვე ან დაეხმარე</h3>
               <p>აღმოაჩინე სურვილები და აირჩიე ფიზიკური საჩუქარი ან თანხობრივი დახმარება.</p>
             </article>
             <article className="card step-card">
               <div className="step-num">3</div>
-              <HeartHandshake size={22} color="#2E6F5E" />
+              <HeartHandshake size={22} color="#1F5C4D" />
               <h3>შეცვალე ვიღაცის დღე</h3>
               <p>სიკეთე რჩება ანონიმური — მაგრამ მისი ეფექტი რეალური და ხილულია.</p>
             </article>

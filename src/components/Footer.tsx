@@ -7,7 +7,7 @@ export function Footer() {
         <div>
           <div className="logo footer-logo">
             <span className="logo-mark" aria-hidden>
-              ✦
+              ◆
             </span>
             <span className="logo-text">WISHLY</span>
           </div>

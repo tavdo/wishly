@@ -41,7 +41,7 @@ export function Header() {
       <div className="container header-inner">
         <Link to="/" className="logo" onClick={() => setOpen(false)}>
           <span className="logo-mark" aria-hidden>
-            ✦
+            ◆
           </span>
           <span className="logo-text">WISHLY</span>
         </Link>
