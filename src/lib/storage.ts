@@ -11,7 +11,23 @@ export function loadJSON<T>(key: string, fallback: T): T {
 }
 
 export function saveJSON<T>(key: string, value: T): void {
-  localStorage.setItem(PREFIX + key, JSON.stringify(value));
+  try {
+    localStorage.setItem(PREFIX + key, JSON.stringify(value));
+  } catch {
+    // Quota / private mode — keep app usable in-memory
+  }
+}
+
+export function persistAppSnapshot(
+  state: Record<string, unknown>,
+  currentUserId: string | null,
+): void {
+  const { currentUserId: _ignored, ...rest } = state as {
+    currentUserId?: string | null;
+  } & Record<string, unknown>;
+  void _ignored;
+  saveJSON('app-state', rest);
+  saveJSON('session', currentUserId);
 }
 
 export function removeKey(key: string): void {

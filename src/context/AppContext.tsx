@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 import {
   seedContributions,
   seedConversations,
@@ -16,7 +17,7 @@ import {
   seedUsers,
   seedWishes,
 } from '../data/seed';
-import { loadJSON, saveJSON, uid } from '../lib/storage';
+import { loadJSON, persistAppSnapshot, uid } from '../lib/storage';
 import type {
   AppNotification,
   Contribution,
@@ -143,9 +144,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   });
 
   useEffect(() => {
-    const { currentUserId, ...rest } = state;
-    saveJSON('app-state', rest);
-    saveJSON('session', currentUserId);
+    persistAppSnapshot(state as unknown as Record<string, unknown>, state.currentUserId);
   }, [state]);
 
   const currentUser = useMemo(
@@ -156,48 +155,97 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const isAdmin = currentUser?.role === 'admin';
 
   const login = useCallback((email: string, password: string) => {
+    const normalized = email.toLowerCase().trim();
     const user = state.users.find(
-      (u) => u.email.toLowerCase() === email.toLowerCase().trim() && u.password === password,
+      (u) => u.email.toLowerCase() === normalized && u.password === password,
     );
     if (!user) return { ok: false, error: 'ელფოსტა ან პაროლი არასწორია.' };
-    setState((s) => ({ ...s, currentUserId: user.id }));
+    flushSync(() => {
+      setState((s) => {
+        const next = { ...s, currentUserId: user.id };
+        persistAppSnapshot(next as unknown as Record<string, unknown>, user.id);
+        return next;
+      });
+    });
     return { ok: true };
   }, [state.users]);
 
   const register = useCallback(
     (input: { email: string; password: string; anonymousUsername: string }) => {
       const email = input.email.toLowerCase().trim();
-      if (state.users.some((u) => u.email === email)) {
-        return { ok: false, error: 'ეს ელფოსტა უკვე რეგისტრირებულია.' };
+      if (!email || !email.includes('@') || !email.includes('.')) {
+        return { ok: false, error: 'შეიყვანე სწორი ელფოსტა.' };
       }
-      if (state.users.some((u) => u.anonymousUsername === input.anonymousUsername.trim())) {
-        return { ok: false, error: 'ეს ანონიმური სახელი უკვე დაკავებულია.' };
+      if (state.users.some((u) => u.email.toLowerCase() === email)) {
+        return { ok: false, error: 'ეს ელფოსტა უკვე რეგისტრირებულია.' };
       }
       if (input.password.length < 6) {
         return { ok: false, error: 'პაროლი უნდა იყოს მინიმუმ 6 სიმბოლო.' };
       }
-      const seed = Math.floor(100 + Math.random() * 900);
+
+      let seed = Math.floor(100 + Math.random() * 900);
+      let anonymousUsername = input.anonymousUsername.trim();
+
+      if (anonymousUsername) {
+        if (state.users.some((u) => u.anonymousUsername === anonymousUsername)) {
+          return { ok: false, error: 'ეს ანონიმური სახელი უკვე დაკავებულია. სცადე სხვა.' };
+        }
+      } else {
+        anonymousUsername = `მეოცნებე #${seed}`;
+        let attempts = 0;
+        while (
+          state.users.some((u) => u.anonymousUsername === anonymousUsername) &&
+          attempts < 50
+        ) {
+          seed = Math.floor(100 + Math.random() * 900);
+          anonymousUsername = `მეოცნებე #${seed}`;
+          attempts += 1;
+        }
+      }
+
       const user: User = {
         id: uid('user'),
         email,
         password: input.password,
-        anonymousUsername: input.anonymousUsername.trim() || `მეოცნებე #${seed}`,
+        anonymousUsername,
         avatarSeed: seed,
         role: 'user',
         createdAt: new Date().toISOString(),
       };
-      setState((s) => ({
-        ...s,
-        users: [...s.users, user],
-        currentUserId: user.id,
-      }));
+
+      let registered = false;
+      flushSync(() => {
+        setState((s) => {
+          if (s.users.some((u) => u.email.toLowerCase() === email)) {
+            return s;
+          }
+          registered = true;
+          const next = {
+            ...s,
+            users: [...s.users, user],
+            currentUserId: user.id,
+          };
+          persistAppSnapshot(next as unknown as Record<string, unknown>, user.id);
+          return next;
+        });
+      });
+
+      if (!registered) {
+        return { ok: false, error: 'ეს ელფოსტა უკვე რეგისტრირებულია.' };
+      }
       return { ok: true };
     },
     [state.users],
   );
 
   const logout = useCallback(() => {
-    setState((s) => ({ ...s, currentUserId: null }));
+    flushSync(() => {
+      setState((s) => {
+        const next = { ...s, currentUserId: null };
+        persistAppSnapshot(next as unknown as Record<string, unknown>, null);
+        return next;
+      });
+    });
   }, []);
 
   const updateProfile = useCallback(
